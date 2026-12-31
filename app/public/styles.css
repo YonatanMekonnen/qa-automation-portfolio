@@ -1,0 +1,33 @@
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1f1f1f;background:#fffaf0}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.75rem 1rem;background:#2b2118;color:#fff}
+.topbar a,.topbar .link{color:#fff;text-decoration:none;margin-left:1rem;font:inherit}
+.brand{font-weight:700;font-size:1.2rem;margin-left:0!important}
+.badge{display:inline-block;min-width:1.4em;padding:0 .35em;border-radius:1em;background:#f2a900;color:#2b2118;text-align:center;font-weight:700}
+.link{background:none;border:0;cursor:pointer;padding:0}
+main{max-width:960px;margin:0 auto;padding:1rem}
+h1{font-size:1.5rem}
+.search{display:flex;gap:.5rem;margin-bottom:1rem}
+.search input{flex:1}
+input,button,select{font:inherit;padding:.55rem .7rem;border-radius:6px;border:1px solid #8a7a66}
+button.primary{background:#7a4b00;color:#fff;border-color:#7a4b00;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1rem}
+.card{background:#fff;border:1px solid #e3d6c2;border-radius:10px;padding:1rem;display:flex;flex-direction:column;gap:.5rem}
+.price{font-weight:700}
+.muted{color:#5c5246}
+form.stack{display:flex;flex-direction:column;gap:.75rem;max-width:420px}
+label{display:flex;flex-direction:column;gap:.25rem;font-weight:600}
+.error{color:#9b1c1c;font-weight:600}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{padding:.5rem;border-bottom:1px solid #e3d6c2;text-align:left}
+td input{width:5rem}
+.totals{margin-top:1rem;max-width:320px;margin-left:auto}
+.totals div{display:flex;justify-content:space-between;padding:.2rem 0}
+.toast{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);background:#2b2118;color:#fff;padding:.6rem 1rem;border-radius:6px;opacity:0;transition:opacity .2s}
+.toast.show{opacity:1}
+.footer{text-align:center;color:#5c5246;padding:2rem 1rem;font-size:.9rem}
+@media (max-width:600px){.topbar{flex-wrap:wrap}.topbar a{margin-left:.6rem}th:nth-child(2),td:nth-child(2){display:none}}
+.visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+.btn{display:inline-block;margin-top:.75rem;padding:.55rem .9rem;border-radius:6px;text-decoration:none;text-align:center}
+a.btn.primary{background:#7a4b00;color:#fff}

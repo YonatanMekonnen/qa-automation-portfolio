@@ -1,0 +1,5 @@
+# Maestro workspace config: run every flow in this folder (sub-flows in common/ are only called by others).
+flows:
+  - "*.yaml"
+executionOrder:
+  continueOnFailure: true

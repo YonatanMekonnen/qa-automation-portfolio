@@ -1,0 +1,16 @@
+# Sub-flow: open the Hive Shop storefront in Chrome on Android, from a clean browser state.
+appId: com.android.chrome
+---
+- launchApp:
+    clearState: true
+# First-run screens differ between Chrome versions; each tap is optional so the flow works with or without them.
+- tapOn:
+    text: "(Use without an account|Accept & continue|No thanks|Got it|Skip)"
+    optional: true
+- tapOn:
+    text: "(No thanks|Got it|Skip)"
+    optional: true
+- openLink: ${APP_URL}
+- extendedWaitUntil:
+    visible: "Shop honey and hive goods"
+    timeout: 30000

@@ -1,0 +1,157 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 2 * * *' # nightly: adds the full k6 load test
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: 20
+  APP_URL: http://localhost:3000
+
+jobs:
+  static:
+    name: Type check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+
+  api:
+    name: API tests (Playwright + Newman)
+    needs: static
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Playwright API suite
+        run: npx playwright test --project=api
+      - name: Start the app for Newman
+        run: |
+          nohup node app/server.js > app.log 2>&1 &
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS "$APP_URL/health"
+      - name: Postman collection (Newman)
+        run: npm run test:postman
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: api-reports
+          path: |
+            reports/
+            app.log
+          retention-days: 14
+
+  web:
+    name: Web tests (${{ matrix.project }})
+    needs: static
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: desktop-chromium
+            browser: chromium
+          - project: desktop-firefox
+            browser: firefox
+          - project: mobile-chrome
+            browser: chromium
+          - project: mobile-safari
+            browser: webkit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npx playwright test --project=${{ matrix.project }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report-${{ matrix.project }}
+          path: reports/
+          retention-days: 14
+
+  performance:
+    name: Performance (k6)
+    needs: api
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Start the app
+        run: |
+          nohup node app/server.js > app.log 2>&1 &
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS "$APP_URL/health"
+      - uses: grafana/setup-k6-action@v1
+      - name: k6 smoke test (every run)
+        run: |
+          mkdir -p reports
+          k6 run --summary-export reports/k6-smoke-summary.json perf/k6/smoke.js
+      - name: k6 load test (nightly and manual runs)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: k6 run perf/k6/load.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k6-reports
+          path: reports/
+          retention-days: 14
+
+  security:
+    name: Security scan (OWASP ZAP baseline)
+    needs: api
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Start the app
+        run: |
+          nohup node app/server.js > app.log 2>&1 &
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS "$APP_URL/health"
+      - name: ZAP baseline scan
+        # Passive scan only (safe for shared environments). Rules marked FAIL in rules.tsv break the build;
+        # other findings are reported as warnings (-I) and kept in the report for triage.
+        run: |
+          mkdir -p zap && chmod 777 zap && cp security/zap/rules.tsv zap/
+          docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py -t "$APP_URL" -c rules.tsv -I \
+            -r zap-report.html -J zap-report.json -w zap-report.md
+      - name: Add ZAP findings to the job summary
+        if: always()
+        run: |
+          if [ -f zap/zap-report.md ]; then cat zap/zap-report.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zap-report
+          path: zap/
+          retention-days: 14

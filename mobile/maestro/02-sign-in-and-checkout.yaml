@@ -1,0 +1,48 @@
+# Mobile web: sign in, add a product, check the cart totals and place an order in Chrome on Android.
+appId: com.android.chrome
+name: Sign in and checkout on Android Chrome
+tags:
+  - smoke
+env:
+  APP_URL: http://10.0.2.2:3000
+  EMAIL: shopper@example.com
+  PASSWORD: Passw0rd!
+---
+- runFlow: common/open-shop.yaml
+- openLink: ${APP_URL}/#/login
+- extendedWaitUntil:
+    visible: "Email"
+    timeout: 15000
+- tapOn: "Email"
+- inputText: ${EMAIL}
+- tapOn: "Password"
+- inputText: ${PASSWORD}
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Sign out"
+    timeout: 15000
+- tapOn:
+    text: "Add to cart"
+    index: 0
+- assertVisible: "Added to cart"
+- openLink: ${APP_URL}/#/cart
+- extendedWaitUntil:
+    visible: "Your cart"
+    timeout: 15000
+- assertVisible: "Wildflower Honey 500g"
+- assertVisible: "\\$17\\.50" # $12.50 + $5.00 shipping
+- takeScreenshot: reports/maestro/02-cart
+- tapOn: "Checkout"
+- tapOn: "Full name"
+- inputText: "Abebe Bekele"
+- tapOn: "Address"
+- inputText: "Bole Road 12"
+- tapOn: "City"
+- inputText: "Addis Ababa"
+- hideKeyboard
+- tapOn: "Place order"
+- extendedWaitUntil:
+    visible: "Thank you, your order is confirmed"
+    timeout: 15000
+- assertVisible: "ord-.*"
+- takeScreenshot: reports/maestro/02-order-confirmed

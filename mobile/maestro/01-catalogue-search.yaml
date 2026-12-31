@@ -1,0 +1,20 @@
+# Mobile web: catalogue and search in Chrome on Android.
+appId: com.android.chrome
+name: Catalogue search on Android Chrome
+tags:
+  - smoke
+env:
+  APP_URL: http://10.0.2.2:3000 # host machine as seen from the Android emulator
+---
+- runFlow: common/open-shop.yaml
+- assertVisible: "Wildflower Honey 500g"
+- assertVisible: "Out of stock"
+- tapOn: "Search products"
+- inputText: "honeycomb"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "1 product"
+    timeout: 10000
+- assertVisible: "Raw Honeycomb 250g"
+- assertNotVisible: "Wildflower Honey 500g"
+- takeScreenshot: reports/maestro/01-search-result

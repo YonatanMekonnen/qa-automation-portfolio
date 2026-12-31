@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hive Shop</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a href="#/" class="brand" data-testid="brand">Hive Shop</a>
+      <nav aria-label="Main">
+        <a href="#/cart" data-testid="nav-cart">Cart <span class="badge" data-testid="cart-count">0</span></a>
+        <a href="#/login" data-testid="nav-login">Sign in</a>
+        <button type="button" class="link" data-testid="nav-logout" hidden>Sign out</button>
+      </nav>
+    </header>
+    <main id="view" tabindex="-1"></main>
+    <div class="toast" role="status" aria-live="polite" data-testid="toast"></div>
+    <footer class="footer">Demo store built as a test target. Not a real shop.</footer>
+    <script src="/app.js"></script>
+  </body>
+</html>
