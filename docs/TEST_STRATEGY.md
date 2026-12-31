@@ -24,7 +24,8 @@ Payments and real delivery are out of scope (the app has none).
 | API collection | Postman + Newman | Every push |
 | Web UI (Page Object Model) | Playwright: Chromium, Firefox | Every push |
 | Mobile web | Playwright device emulation (Pixel 7, iPhone 14 on WebKit) | Every push |
-| Mobile on Android | Maestro on an emulator, or a real device on the same network | Weekly and on demand |
+| Web UI, second stack | Selenium WebDriver + pytest: Chrome, Firefox, Chrome mobile emulation | Every push |
+| Mobile on Android | Appium (Selenium suite) and Maestro on an emulator, or a real device on the same network | Weekly and on demand |
 | Accessibility | axe-core (WCAG 2.1 A/AA rules) and a keyboard-only test | Every push |
 | Performance | k6 smoke (1 user) on every push, load (25 users) nightly | CI |
 | Security | OWASP ZAP baseline (passive) | Every push |

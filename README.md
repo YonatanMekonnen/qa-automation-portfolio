@@ -23,6 +23,8 @@ to show how a known bug is found, reported and tracked.
 | --- | --- | --- | --- |
 | Web UI | Playwright + TypeScript, Page Object Model | [`tests/web`](tests/web) | Sign-in, catalogue, search, cart, checkout; Chromium and Firefox |
 | Mobile web | Playwright device emulation | same specs, tag `@mobile` | Pixel 7 (Chrome) and iPhone 14 (WebKit) |
+| Web UI, second stack | **Selenium WebDriver** + Python + pytest, Page Object Model | [`selenium`](selenium) | The same journeys on Chrome, Firefox and Chrome mobile emulation, with pytest-html reports |
+| Mobile on Android | **Appium** (UiAutomator2) driving the Selenium suite | [`selenium`](selenium), [`mobile`](mobile) | Real Chrome on an Android emulator or a USB phone |
 | Mobile on Android | **Maestro** | [`mobile/maestro`](mobile/maestro) | Search and full checkout in Chrome on an Android emulator or a real phone |
 | API | Playwright `request` + Ajv JSON Schema | [`tests/api`](tests/api) | Contract, negative and boundary tests, auth, IDOR and header checks |
 | API collection | **Postman + Newman** | [`postman`](postman) | 14 requests, 53 assertions, chained with collection variables |
@@ -39,13 +41,15 @@ to show how a known bug is found, reported and tracked.
 flowchart LR
   push([push / PR / nightly]) --> static[Type check]
   static --> api[API: Playwright + Newman]
-  static --> web[Web matrix: Chromium, Firefox, Pixel 7, iPhone 14]
+  static --> web[Playwright web: Chromium, Firefox, Pixel 7, iPhone 14]
+  static --> sel[Selenium: Chrome, Firefox, mobile emulation]
   api --> perf[k6 smoke, nightly load]
   api --> zap[OWASP ZAP baseline]
   manual([weekly / on demand]) --> mobile[Maestro on Android emulator]
+  manual --> appium[Selenium + Appium on Android emulator]
 ```
 
-Every job uploads its reports (Playwright HTML and JUnit, Newman JUnit, k6 summary, ZAP HTML/JSON) as build artifacts.
+Every job uploads its reports (Playwright HTML and JUnit, pytest-html, Newman JUnit, k6 summary, ZAP HTML/JSON) as build artifacts.
 
 ## Run it locally
 
@@ -63,7 +67,15 @@ npm run test:mobile-web           # Pixel 7 + iPhone 14 emulation
 npm run report                    # open the HTML report
 ```
 
-The other suites need the app running:
+The Selenium suite (Python 3.10+) is described in [`selenium/README.md`](selenium/README.md):
+
+```bash
+pip install -r selenium/requirements.txt
+npm start &                       # the app under test
+cd selenium && pytest --target=chrome
+```
+
+The other suites need the app running too:
 
 ```bash
 npm start                         # http://localhost:3000
@@ -92,8 +104,9 @@ On the emulator in CI the app is reached at `http://10.0.2.2:3000`, the emulator
 app/                 Hive Shop: Express API + vanilla JS storefront (the system under test)
 tests/api/           API specs        tests/web/          UI specs + page objects
 tests/fixtures/      test data, API client, JSON schemas
+selenium/            Selenium + Appium suite in Python (pytest, page objects)
 postman/             Postman collection and environment
-mobile/maestro/      Maestro flows for Android
+mobile/              Maestro flows and emulator scripts for Maestro and Appium
 perf/k6/             k6 smoke and load scripts
 security/zap/        ZAP baseline rule overrides
 docs/                test strategy and bug reports

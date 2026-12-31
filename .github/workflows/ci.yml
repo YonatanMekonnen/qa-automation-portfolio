@@ -92,6 +92,44 @@ jobs:
           path: reports/
           retention-days: 14
 
+  selenium:
+    name: Selenium (${{ matrix.target }})
+    needs: static
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [chrome, firefox, chrome-mobile]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: selenium/requirements.txt
+      - run: npm ci
+      - run: pip install -r selenium/requirements.txt
+      - name: Start the app
+        run: |
+          nohup node app/server.js > app.log 2>&1 &
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS "$APP_URL/health"
+      - name: Selenium suite (Chrome and Firefox come preinstalled on the runner; Selenium Manager fetches drivers)
+        working-directory: selenium
+        run: >
+          python -m pytest --target=${{ matrix.target }}
+          --junitxml=../reports/selenium-junit.xml
+          --html=../reports/selenium/report.html --self-contained-html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: selenium-report-${{ matrix.target }}
+          path: reports/
+          retention-days: 14
+
   performance:
     name: Performance (k6)
     needs: api
