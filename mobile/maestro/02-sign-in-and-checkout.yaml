@@ -26,7 +26,8 @@ env:
     text: "Add to cart.*"
     index: 0
 - assertVisible: "Added to cart"
-- openLink: ${APP_URL}/#/cart
+# Use the header link, not openLink: openLink can start a new Chrome tab, which has no sign-in session.
+- tapOn: "Cart.*"
 - extendedWaitUntil:
     visible: "Your cart"
     timeout: 15000
