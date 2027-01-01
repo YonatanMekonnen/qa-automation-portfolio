@@ -25,7 +25,7 @@ Selenium Manager downloads the matching ChromeDriver or GeckoDriver for you.
 ### On Android with Appium
 
 ```bash
-npm install -g appium@2 && appium driver install uiautomator2
+npm install -g appium && appium driver install uiautomator2
 appium --allow-insecure=uiautomator2:chromedriver_autodownload
 # emulator: the host machine is 10.0.2.2. Real phone on the same Wi-Fi: use your computer's IP.
 pytest --target=android --base-url=http://10.0.2.2:3000 --api-url=http://localhost:3000
