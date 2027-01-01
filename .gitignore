@@ -1,6 +1,6 @@
 node_modules/
-reports/
-zap/
+/reports/
+/zap/
 app.log
 *.log
 .DS_Store

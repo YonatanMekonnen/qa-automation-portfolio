@@ -1,0 +1,8 @@
+# ZAP baseline rule overrides: <rule id>	<IGNORE|WARN|FAIL>	<reason>
+# Anything not listed uses the baseline default (WARN). Rules below are promoted to FAIL
+# because the app is expected to pass them; a regression should break the build.
+10020	FAIL	(Missing Anti-clickjacking Header)
+10021	FAIL	(X-Content-Type-Options Header Missing)
+10038	FAIL	(Content Security Policy Header Not Set)
+10037	FAIL	(Server Leaks Information via X-Powered-By)
+10035	IGNORE	(Strict-Transport-Security Header: the CI target is plain http://localhost; HSTS is set by TLS termination in production)
