@@ -116,7 +116,7 @@ def signed_in(driver, api, base_url):
     """Signs in through the API and stores the token, so UI tests skip the login form."""
     token = api.token()
     driver.get(f"{base_url}/")
-    driver.execute_script("window.sessionStorage.setItem('token', arguments[0]);", token)
+    driver.execute_script("window.localStorage.setItem('token', arguments[0]);", token)
     return token
 
 

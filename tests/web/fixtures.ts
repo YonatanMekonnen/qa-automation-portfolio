@@ -32,7 +32,7 @@ export const test = base.extend<Pages>({
     void resetData;
     const res = await request.post('/api/auth/login', { data: users.shopper });
     const { token } = await res.json();
-    await page.addInitScript((t) => window.sessionStorage.setItem('token', t), token);
+    await page.addInitScript((t) => window.localStorage.setItem('token', t), token);
     await use();
   },
 });

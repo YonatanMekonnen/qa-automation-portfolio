@@ -10,7 +10,7 @@
   const money = (cents) => `$${(cents / 100).toFixed(2)}`;
   const esc = (s) =>
     String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const token = () => sessionStorage.getItem('token');
+  const token = () => localStorage.getItem('token');
 
   async function api(path, { method = 'GET', body } = {}) {
     const headers = { 'Content-Type': 'application/json' };
@@ -18,7 +18,7 @@
     const res = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : undefined });
     const data = res.status === 204 ? null : await res.json();
     if (!res.ok) {
-      if (res.status === 401) sessionStorage.removeItem('token');
+      if (res.status === 401) localStorage.removeItem('token');
       const err = new Error((data && data.error && data.error.message) || 'Request failed');
       err.status = res.status;
       err.code = data && data.error && data.error.code;
@@ -130,7 +130,7 @@
           method: 'POST',
           body: { email: form.email.value.trim(), password: form.password.value },
         });
-        sessionStorage.setItem('token', t);
+        localStorage.setItem('token', t);
         await refreshHeader();
         location.hash = next;
       } catch (err) {
@@ -247,7 +247,7 @@
     } catch {
       /* already signed out */
     }
-    sessionStorage.removeItem('token');
+    localStorage.removeItem('token');
     await refreshHeader();
     location.hash = '#/';
   });
